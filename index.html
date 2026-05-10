@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CitaScholar — Generador de Referencias Académicas</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ===== AUTH OVERLAY ===== -->
+<div id="authOverlay" class="overlay active">
+  <div class="auth-container">
+    <div class="auth-brand">
+      <span class="brand-mark">◆</span>
+      <h1>CitaScholar</h1>
+      <p>Generador de referencias académicas</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Iniciar sesión</button>
+      <button class="tab-btn" onclick="switchTab('register')">Registrarse</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginForm" class="auth-form active">
+      <div class="field-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="loginEmail" placeholder="usuario@email.com" />
+      </div>
+      <div class="field-group">
+        <label>Contraseña</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" />
+      </div>
+      <div id="loginError" class="auth-error hidden"></div>
+      <button class="btn-primary" onclick="login()">Ingresar</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerForm" class="auth-form">
+      <div class="field-group">
+        <label>Nombre completo</label>
+        <input type="text" id="regName" placeholder="Tu nombre" />
+      </div>
+      <div class="field-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="regEmail" placeholder="usuario@email.com" />
+      </div>
+      <div class="field-group">
+        <label>Institución (opcional)</label>
+        <input type="text" id="regInstitution" placeholder="Universidad / Centro de investigación" />
+      </div>
+      <div class="field-group">
+        <label>Contraseña</label>
+        <input type="password" id="regPassword" placeholder="Mínimo 6 caracteres" />
+      </div>
+      <div id="registerError" class="auth-error hidden"></div>
+      <button class="btn-primary" onclick="register()">Crear cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark">◆</span>
+      <span>CitaScholar</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showSection('generator')" data-section="generator">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Nueva cita
+      </button>
+      <button class="nav-item" onclick="showSection('history')" data-section="history">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0A9 9 0 0 0 3 12zm9-4v4l3 3"/></svg>
+        Mi historial
+      </button>
+      <button class="nav-item" onclick="showSection('search')" data-section="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Buscar referencias
+      </button>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar"></div>
+      <div class="user-info">
+        <span id="userName"></span>
+        <span id="userInstitution"></span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Cerrar sesión">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ===== GENERATOR SECTION ===== -->
+    <section id="generatorSection" class="section active">
+      <div class="section-header">
+        <div>
+          <h2>Nueva referencia</h2>
+          <p>Completa los datos para generar tu cita académica</p>
+        </div>
+      </div>
+
+      <!-- FORMAT SELECTOR -->
+      <div class="format-selector">
+        <label class="format-label">Formato de citación</label>
+        <div class="format-pills">
+          <button class="format-pill active" onclick="selectFormat('APA')" data-format="APA">APA</button>
+          <button class="format-pill" onclick="selectFormat('IEEE')" data-format="IEEE">IEEE</button>
+          <button class="format-pill" onclick="selectFormat('ACM')" data-format="ACM">ACM</button>
+          <button class="format-pill" onclick="selectFormat('Chicago')" data-format="Chicago">Chicago</button>
+          <button class="format-pill" onclick="selectFormat('Harvard')" data-format="Harvard">Harvard</button>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div class="citation-form">
+        <div class="form-row">
+          <div class="field-group">
+            <label>Área de conocimiento <span class="req">*</span></label>
+            <select id="fieldArea">
+              <option value="">Selecciona un área</option>
+              <option>Ciencias exactas</option>
+              <option>Ingeniería y tecnología</option>
+              <option>Ciencias sociales</option>
+              <option>Humanidades</option>
+              <option>Ciencias de la salud</option>
+              <option>Ciencias naturales</option>
+              <option>Artes</option>
+              <option>Educación</option>
+              <option>Derecho</option>
+              <option>Economía y administración</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Materia / Asignatura <span class="req">*</span></label>
+            <input type="text" id="fieldSubject" placeholder="Ej. Metodología de la investigación" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group full">
+            <label>Título de la obra <span class="req">*</span></label>
+            <input type="text" id="fieldTitle" placeholder="Título completo del libro, artículo o recurso" oninput="searchExistingCitations()" />
+            <!-- Autocomplete dropdown -->
+            <div id="titleSuggestions" class="suggestions-dropdown hidden"></div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label>Autor(es) <span class="req">*</span></label>
+            <input type="text" id="fieldAuthor" placeholder="Apellido, N. / Apellido, N. y Apellido, N." />
+          </div>
+          <div class="field-group">
+            <label>Año de publicación <span class="req">*</span></label>
+            <input type="number" id="fieldYear" placeholder="2024" min="1000" max="2099" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label>Editorial <span class="req">*</span></label>
+            <input type="text" id="fieldPublisher" placeholder="Nombre de la editorial" />
+          </div>
+          <div class="field-group">
+            <label>País de publicación <span class="req">*</span></label>
+            <input type="text" id="fieldCountry" placeholder="Ej. México, España, EE. UU." />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label>Institución <span class="optional">(opcional)</span></label>
+            <input type="text" id="fieldInstitution" placeholder="Universidad o centro de investigación" />
+          </div>
+          <div class="field-group">
+            <label>URL <span class="optional">(opcional)</span></label>
+            <input type="url" id="fieldUrl" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label>Fecha de acceso <span class="optional">(si aplica URL)</span></label>
+            <input type="date" id="fieldAccessDate" />
+          </div>
+          <div class="field-group">
+            <label>Número de edición <span class="optional">(opcional)</span></label>
+            <input type="text" id="fieldEdition" placeholder="Ej. 3ª ed." />
+          </div>
+        </div>
+
+        <div id="editingId" class="hidden"></div>
+
+        <div class="form-actions">
+          <button class="btn-secondary" onclick="clearForm()">Limpiar</button>
+          <button class="btn-primary" onclick="generateCitation()">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Generar cita
+          </button>
+        </div>
+      </div>
+
+      <!-- RESULT PANEL -->
+      <div id="resultPanel" class="result-panel hidden">
+        <div class="result-header">
+          <div>
+            <span class="result-badge" id="resultFormat"></span>
+            <h3>Cita generada</h3>
+          </div>
+          <div class="result-actions">
+            <button class="icon-btn" onclick="copyToClipboard()" title="Copiar">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="result-citation" id="resultCitation"></div>
+        <div class="result-meta">
+          <span id="resultArea"></span>
+          <span id="resultSubject"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HISTORY SECTION ===== -->
+    <section id="historySection" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Mi historial</h2>
+          <p>Todas tus referencias generadas</p>
+        </div>
+        <div class="header-filters">
+          <select id="historyFormatFilter" onchange="renderHistory()">
+            <option value="">Todos los formatos</option>
+            <option>APA</option><option>IEEE</option><option>ACM</option>
+            <option>Chicago</option><option>Harvard</option>
+          </select>
+          <input type="text" id="historySearch" placeholder="Buscar por título..." oninput="renderHistory()" />
+        </div>
+      </div>
+      <div id="historyList" class="citation-list"></div>
+    </section>
+
+    <!-- ===== SEARCH SECTION ===== -->
+    <section id="searchSection" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Buscar referencias</h2>
+          <p>Encuentra referencias existentes por título</p>
+        </div>
+      </div>
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="globalSearch" placeholder="Escribe el título de un libro o artículo..." oninput="searchGlobal()" />
+      </div>
+      <div class="search-format-filter">
+        <span>Ver formato:</span>
+        <div class="format-pills small">
+          <button class="format-pill active" onclick="selectSearchFormat('APA')" data-sfmt="APA">APA</button>
+          <button class="format-pill" onclick="selectSearchFormat('IEEE')" data-sfmt="IEEE">IEEE</button>
+          <button class="format-pill" onclick="selectSearchFormat('ACM')" data-sfmt="ACM">ACM</button>
+          <button class="format-pill" onclick="selectSearchFormat('Chicago')" data-sfmt="Chicago">Chicago</button>
+          <button class="format-pill" onclick="selectSearchFormat('Harvard')" data-sfmt="Harvard">Harvard</button>
+        </div>
+      </div>
+      <div id="searchResults" class="citation-list"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===== MODAL: CONFIRM DELETE ===== -->
+<div id="deleteModal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>¿Eliminar referencia?</h3>
+    <p>Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeDeleteModal()">Cancelar</button>
+      <button class="btn-danger" onclick="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
